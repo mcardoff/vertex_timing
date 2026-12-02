@@ -503,7 +503,7 @@ elif args.what in ("money", "steps", "chainevents"):
         args.out = base + "_pu_legs"; save(fig); args.out = base
         # figure 2b: in-time pileup -- the pileup jets' perfect-assignment times against t_HS (generator-weighted),
         # each with a Gaussian fit; the expectation for two independent collisions, from a Gaussian fit to the
-        # true t_HS spread; and the 3-sigma test window, sigma from the double-Gaussian core width of the
+        # true t_HS spread; and the 3-sigma test window, sigma from the FIT_PEAKTAIL peak width of the
         # hard-scatter jets' perfect-assignment times (the project's core-resolution recipe)
         import ROOT as _R
         _R.gROOT.SetBatch(True); _R.gErrorIgnoreLevel = _R.kWarning; C.ROOT = _R
@@ -514,7 +514,7 @@ elif args.what in ("money", "steps", "chainevents"):
             h.Fit(f, "RQN0"); C.KEEP.extend([h, f])
             return f.GetParameter(1), abs(f.GetParameter(2)), f.GetParError(2)
         hsdt = np.concatenate([(S[f"{L}_pure_hs_t"] - S["t0_truth"])[S[f"{L}_hs"] & (S[f"{L}_pure_hs_n"] >= 1)] for L in "ab"])
-        s_res, s_res_e = C.dgaus_core(hsdt)
+        s_res, s_res_e = C.peaktail_core(hsdt)
         _, s_hs, s_hs_e = gaus_fit(S["t0_truth"], ws, -800, 800, 160)
         fig, ax = plt.subplots(figsize=(8.6, 5.2))
         bins = np.linspace(-800, 800, 41); xc = 0.5 * (bins[1:] + bins[:-1])
@@ -538,7 +538,7 @@ elif args.what in ("money", "steps", "chainevents"):
         ax.plot(xc, 100 * np.exp(-0.5 * (xc / sp) ** 2) / (np.sqrt(2 * np.pi) * sp), color="#B3231C", lw=1.4, ls="--",
                 label=f"two independent collisions: $\\sqrt{{2}} \\times$ {s_hs:.0f} ps = {sp:.0f} ps ($t_{{\\rm HS}}$ spread, Gaussian fit)")
         ax.axvspan(-3 * s_res, 3 * s_res, color="#3F90DA", alpha=0.18, lw=0,
-                   label=f"$\\pm 3\\sigma$, $\\sigma$ = {s_res:.1f} ps (hard-scatter perfect-assignment times, double-Gaussian core)")
+                   label=f"$\\pm 3\\sigma$, $\\sigma$ = {s_res:.1f} ps (hard-scatter perfect-assignment times, peak + tail fit)")
         print(f"t_HS spread (VBF, Gaussian fit) {s_hs:.1f} +- {s_hs_e:.1f} ps -> sqrt(2) x = {sp:.1f} ps; HS perfect-assignment core sigma {s_res:.1f} +- {s_res_e:.1f} ps")
         ax.set_xlim(-800, 800); ax.set_ylim(0, 0.34)
         ax.set_xlabel("perfect-assignment pileup-jet time $-\\ t_{\\rm HS}^{\\rm truth}$ [ps]")

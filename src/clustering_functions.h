@@ -31,11 +31,16 @@ namespace MyUtl {
   // 1. getSmearedTrackTime
   //   Returns a Gaussian-smeared time for track idx using resolution res.
   //   The true underlying time is taken from (in priority order):
-  //     a) the associated truth particle's production time, if a particle link
-  //        exists;
-  //     b) the associated truth vertex time, if a vertex link exists;
-  //     c) a random draw from Gaus(truthVtxTime[0], PILEUP_SMEAR) to model
-  //        an unlinked pileup track.
+  //     a) the associated truth vertex (collision) time, if a vertex link
+  //        exists -- what HGTD measures, since reconstruction propagates the
+  //        hit time to the beam line as if the track were prompt, so even a
+  //        secondary's measured time sits at its collision's time (2026-12-02;
+  //        before then the particle's production time came first);
+  //     b) the associated truth particle's production time, if only a particle
+  //        link exists;
+  //     c) a random draw from Gaus(0, PILEUP_SMEAR) to model an unlinked
+  //        pileup track: its collision's time, spread around the bunch
+  //        crossing independently of the hard scatter's (see PILEUP_SMEAR).
   //   Used when useSmearedTimes == true in makeSimpleClusters.
   // ---------------------------------------------------------------------------
   auto getSmearedTrackTime(
@@ -45,14 +50,12 @@ namespace MyUtl {
     int truthvtxIdx = branch->trackToTruthvtx[idx]; // this is anything
     double tPart = NAN;
     double smearRes = res;
-    if (particleIdx == -1) { // no particle link
-      if (truthvtxIdx != -1) { // some valid truth link, smear that vertex time
-        tPart = branch->truthVtxTime[truthvtxIdx];
-      } else { // some random pileup, assume
-        tPart = gRandom->Gaus(branch->truthVtxTime[0],PILEUP_SMEAR);
-      }
-    } else {
+    if (truthvtxIdx != -1) {        // collision time: what HGTD measures
+      tPart = branch->truthVtxTime[truthvtxIdx];
+    } else if (particleIdx != -1) { // particle link only
       tPart = branch->particleT[particleIdx];
+    } else {                        // unlinked pileup: its collision's time
+      tPart = gRandom->Gaus(0.0,PILEUP_SMEAR);
     }
     return gRandom->Gaus(tPart,smearRes);
   }

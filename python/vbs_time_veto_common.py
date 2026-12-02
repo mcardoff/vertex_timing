@@ -105,7 +105,8 @@ _DG_N = [0]
 
 
 def dgaus_core(values, lo=-400.0, hi=400.0, nbins=400):
-    """the project's core resolution: the narrower width of a double-Gaussian fit, the exact
+    """SUPERSEDED 2026-12-02 by peaktail_core (no caller left; kept to reproduce the decks' earlier
+    numbers). The narrower width of a double-Gaussian fit, the exact
     recipe of FIT_DBLGAUS in src/plotting_utilities.h (shared mean within +-50 ps, sigma1
     seeded at 13 ps, both widths >= 5 ps, fit option RQI over the histogram range; the smaller
     sigma is the core, as fillFromModel's swapBySize). Entries outside [lo, hi] are not
@@ -123,6 +124,61 @@ def dgaus_core(values, lo=-400.0, hi=400.0, nbins=400):
     k = 3 if s1 <= s2 else 4
     KEEP.extend([h, f])
     return abs(f.GetParameter(k)), f.GetParError(k)
+
+
+_PT_N = [0]
+_PT_FORMULA = ("[1]*((1-[3])*TMath::Exp(-0.5*((x-[0])/([2]/sqrt(1-[3]+[3]*[4]*[4])))^2)"
+               " + [3]/[4]*TMath::Exp(-0.5*((x-[0])/([4]*[2]/sqrt(1-[3]+[3]*[4]*[4])))^2))"
+               " + [5]*TMath::Exp(-0.5*(x/[6])^2)")
+
+
+def _peaktail_fit(h, fix_tail):
+    """one pass of makePeakTailFit (src/plotting_utilities.h): same formula, seeds, limits and
+    fit options. Returns (TF1, TFitResultPtr)."""
+    R = ROOT
+    _PT_N[0] += 1
+    lo, hi = h.GetXaxis().GetXmin(), h.GetXaxis().GetXmax()
+    f = R.TF1(f"peaktail_fit_{_PT_N[0]}", _PT_FORMULA, lo, hi)
+    peak_x = h.GetBinCenter(h.GetMaximumBin())
+    f.SetParameters(max(-50.0, min(50.0, peak_x)), h.GetMaximum(), 20.0, 0.25, 2.1,
+                    1e-2 * h.GetMaximum(), 250.0)
+    f.SetParLimits(0, -50.0, 50.0); f.SetParLimits(1, 0.0, 1e8); f.SetParLimits(2, 3.0, 150.0)
+    f.SetParLimits(3, 0.0, 0.95); f.SetParLimits(4, 1.2, 4.0); f.SetParLimits(5, 0.0, 1e8)
+    if fix_tail: f.FixParameter(6, 300.0)
+    else:        f.SetParLimits(6, 150.0, 400.0)
+    res = h.Fit(f, "RQLISN0")
+    return f, res
+
+
+def peaktail_fit(h):
+    """FIT_PEAKTAIL on a filled TH1D, with the C++ fallback: the free-tail fit is kept only when
+    it converged with an accurate covariance, a present tail measured to 10%, the shoulder off its
+    cap and a non-zero peak error; otherwise the tail is fixed at 300 ps. Returns the TF1."""
+    f, res = _peaktail_fit(h, False)
+    st, ste = f.GetParameter(6), f.GetParError(6)
+    sound = (int(res) == 0 and res.CovMatrixStatus() == 3 and f.GetParameter(5) > 0.0
+             and ste > 0.0 and ste / st < 0.10 and f.GetParameter(4) < 3.98 and f.GetParError(2) > 0.0)
+    if not sound:
+        f, _ = _peaktail_fit(h, True)
+    KEEP.append(f)
+    return f
+
+
+def peaktail_core(values, lo=-400.0, hi=400.0, nbins=400):
+    """the project's resolution, as the main program reports it since b488ce7 (FIT_PEAKTAIL in
+    src/plotting_utilities.h): a two-Gaussian peak (core + shoulder, one mean) plus a pileup tail
+    centred on 0 (t_HS), Poisson likelihood, the tail fixed at 300 ps when the free fit is not
+    sound. Returns (SigmaPeak, its error): the peak's COMBINED core + shoulder width, the number
+    clustering_plot quotes. Entries outside [lo, hi] are not filled (the same histogram as
+    dgaus_core). Validated bin-for-bin against the C++ fit, notes/gp_talk.md 2026-12-02."""
+    R = ROOT
+    _PT_N[0] += 1
+    h = R.TH1D(f"h_ptfit_{_PT_N[0]}", "", nbins, lo, hi)
+    for x in np.asarray(values, float): h.Fill(x)
+    KEEP.append(h)
+    if h.GetEntries() < 20: return float("nan"), float("nan")
+    f = peaktail_fit(h)
+    return f.GetParameter(2), f.GetParError(2)
 
 
 def hs_pulls(e_all):

@@ -28,7 +28,7 @@ import uproot
 import tdr_root_style as S
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--dir", default="/Users/mcard/project/ntuple-hgtd/")
+ap.add_argument("--dir", default="/Users/worker/project/ntuple-hgtd/")
 ap.add_argument("--files", type=int, default=4, help="the first N files of the sorted list")
 ap.add_argument("--all-tracks", action="store_true", help="do not require Track_quality")
 ap.add_argument("--out", required=True)

@@ -20,8 +20,9 @@
 //   track the detector never measured would invent coverage it does not
 //   have, which rpt_v5's central baseline catches immediately.
 //
-//   Mirrors getSmearedTrackTime's priority (particle production time, then
-//   truth vertex time, then a pileup draw) but draws from the caller's RNG:
+//   Mirrors getSmearedTrackTime's priority (truth vertex time, then particle
+//   production time, then a pileup draw around the bunch crossing) but draws
+//   from the caller's RNG:
 //   that helper uses the GLOBAL gRandom, which is a data race under
 //   TTreeProcessorMT -- the same class of bug as the TColor race.
 // ---------------------------------------------------------------------------
@@ -67,10 +68,17 @@ namespace MyUtl {
       if (b->trackTimeValid[i] != 1) continue;
       const int pi = b->trackToParticle[i];
       const int vi = b->trackToTruthvtx[i];
+      // The time a perfect HGTD measurement reports: the track's COLLISION
+      // (truth vertex) time, not its particle's production time. Reconstruction
+      // propagates the hit time to the beam line as if the track were prompt, so
+      // a secondary's measured time sits at its collision's time (2026-11-17,
+      // notes/gp_talk.md; generation switched 2026-12-02, notes/methods.md).
       double tPart;
-      if (pi != -1)      tPart = b->particleT[pi];
-      else if (vi != -1) tPart = b->truthVtxTime[vi];
-      else               tPart = rng.Gaus(b->truthVtxTime[0], PILEUP_SMEAR);
+      if (vi != -1)      tPart = b->truthVtxTime[vi];
+      else if (pi != -1) tPart = b->particleT[pi];
+      // unlinked = pileup: its collision's time, drawn around the bunch crossing
+      // (t = 0), NOT around t_HS -- collisions are independent (see PILEUP_SMEAR)
+      else               tPart = rng.Gaus(0.0, PILEUP_SMEAR);
       out.times.emplace((int)i, rng.Gaus(tPart, TRUTH_TRK_SMEAR));
       out.res.emplace((int)i, TRUTH_TRK_SMEAR);
     }

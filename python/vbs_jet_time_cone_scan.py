@@ -11,7 +11,7 @@ Two figures:
                                core fraction (|t_jet - t_HS| < 60 ps, untimed = failure)
                 contamination  of the timed HS jets: a mostly-pileup time cluster (< 50% of its
                                pT from the hard scatter), and |t_jet - t_HS| > 60 ps
-                resolution     the HS core sigma (narrow width of a double-Gaussian fit)
+                resolution     the HS core sigma (the peak width of FIT_PEAKTAIL)
   <out>_veto  the veto (recoil > 100 GeV, all events): the S/sqrt(B) change vs no veto per
               method; the signal and Z+jets kept (WAVeS); and the change against the default
               dR < 0.2, with a paired bootstrap error -- every cone sees the SAME events (the
@@ -111,7 +111,7 @@ for dr in CONES:
     J[dr] = dict(hs_timed=frac(hs["w"], tm, hs["inh"]), pu_timed=frac(pu["w"], pu["n"] >= args.min_trk, pu["inh"]),
                  hs_core=frac(hs["w"], good, hs["inh"]), hs_mostlypu=frac(hs["w"], hs["hsf"] < 0.5, hs["inh"] & tm),
                  hs_tail=frac(hs["w"], np.abs(hs["dt"]) > 60, hs["inh"] & tm),
-                 hs_sigma=C.dgaus_core(hs["dt"][hs["inh"] & tm]))
+                 hs_sigma=C.peaktail_core(hs["dt"][hs["inh"] & tm]))
     # vetoes (recoil > 100 GeV)
     ks, kb = S_all["met_truth"] > 100, B_all["z_pt"] > 100
     S = {k: v[ks] for k, v in S_all.items()}; B = {k: v[kb] for k, v in B_all.items()}

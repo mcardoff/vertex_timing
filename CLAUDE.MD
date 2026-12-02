@@ -45,7 +45,9 @@ repo beats both. New findings follow the `project-notes` skill; todos go in bead
 | `notes/gp_talk.md` | the GPER / VDT talk and the studies after it (capture, failure fixes, levers, veto room) |
 | `notes/gp_talk_drafts.md` | the talk's removed draft text, by slide |
 | `notes/jvt_variants.md` | JVT variants and timing in the pileup-jet tagger |
-| `notes/repo.md` | repository state: the 2026-11-17 cleanup, the public code-only line, archive tags |
+| `notes/repo.md` | repository state: the 2026-11-17 cleanup, the public code-only line, archive tags, the 2026-12-02 account move |
+| `notes/external_crosscheck.md` | an outside cross-check of the Athena t0 and the Z+jets event selection |
+| `notes/methods.md` | shared timing methods: the idealised worlds' pileup draw, the Python FIT_PEAKTAIL port for the decks |
 
 ## Main Executables
 
@@ -109,8 +111,14 @@ primary workflow.
   | 5 | `truth`       | vertex = Gaus(truth HS vtx, 10 ps), tracks = Gaus(own truth time, 30 ps) |
   | 6 | `tzp`         | TZP-selected cluster + guarded in-jet time (appended last so 0–5 stay stable) |
 
-  "Own truth time" is the truth PARTICLE's production time where the track has
-  one, else its truth vertex time, else a Gaus(t_HS, 175 ps) pileup draw.
+  "Own truth time" is the track's truth VERTEX (collision) time where it has one, else
+  its particle's production time, else a Gaus(0, 175 ps) pileup draw. The vertex comes
+  first because that is what HGTD measures: a secondary's reconstructed time sits at
+  its collision's time, not at its later production time (before 2026-12-02 the
+  production time came first; notes/methods.md). The pileup draw is a collision's
+  time about the bunch crossing, independent of t_HS (before 2026-12-02 it was drawn
+  around t_HS, putting ~40% too much pileup within 60 ps of it; grid rows made before then
+  carry that, see todo vt-vex).
   `waves_ideal` never uses the WAVeS score: it picks the smeared-world cluster
   closest to truth, and its t0 is that cluster's plain mean (no in-jet
   refinement). Both idealised worlds are generated in `src/idealised_timing.h`
@@ -528,6 +536,9 @@ and neither is emplaced in `buildAnalysisMap`.
 
 Flags are `-O3 -march=native -g` (no `-DNDEBUG`, no LTO) — see the SIGILL caveat under Grid Submission.
 
+**After copying the repo to another path or account, delete and re-make `build/`**: a copied CMakeCache keeps the old absolute source path, so `make -C build`
+exits 0 having compiled none of this tree's edits (happened 2026-12-02 after the move from `/Users/mcard`). Check `grep CMAKE_HOME_DIRECTORY build/CMakeCache.txt`.
+
 ## Data Format
 
 ROOT ntuples, tree `"ntuple"`; the branches are bound in `BranchPointerWrapper` (`src/clustering_structs.h`).
@@ -741,7 +752,10 @@ HS and which is PU is the whole point of those plots.
 while `~/.local/share/python/lib/python/site-packages` (a version-agnostic
 user site dir) holds python3.9's numpy, whose compiled extensions fail to load
 under 3.14. Set `PYTHONNOUSERSITE=1` to skip it and use `~/.venv-hgtd`, which
-has a matching matplotlib. On the AF use ROOT 6.38.04, not an LCG_106 view:
+has a matching matplotlib. To (re)create the venv (done 2026-12-02 on the new account, display verified):
+`/opt/homebrew/bin/python3.14 -m venv --system-site-packages ~/.venv-hgtd && ~/.venv-hgtd/bin/python -m pip install numpy==2.5.3 matplotlib==3.11.1 uproot==5.7.6 awkward==2.13.0 pandas==3.0.5`.
+`--system-site-packages` is what lets it import Homebrew's ROOT; the pins are the previous venv's. The ML scripts
+also need `torch xgboost scikit-learn`, not installed. On the AF use ROOT 6.38.04, not an LCG_106 view:
 that ships ROOT 6.32, where `TF1::GetParError` has no `const char*` overload
 and `src/plotting_utilities.h` fails to compile.
 

@@ -2,7 +2,7 @@
 """The jet-time cone: t_jet - t_HS^truth of the signal's truth-matched hard-scatter tagging jets
 for two util/vbs_time_veto outputs that differ only in --jet-time-dr (default 0.2 against e.g.
 0.4), jets timed with >= --min-trk tracks. The legend gives, per cone, the share of HS legs that
-get a usable time, the core sigma (narrow width of a double-Gaussian fit, FIT_DBLGAUS's recipe)
+get a usable time, the core sigma (the peak width of FIT_PEAKTAIL, as the main program; a double-Gaussian core before 2026-12-02)
 and the share beyond 60 ps.
 
     PYTHONNOUSERSITE=1 PYTHONPATH=/opt/homebrew/Cellar/root/6.40.04/lib/root \\
@@ -47,7 +47,7 @@ for i, path in enumerate(args.trees):
         h.Draw("HIST")
     else:
         h.Draw("HIST SAME")
-    leg.AddEntry(h, f"#DeltaR < {dr:.1f}: {100 * ntm / nhs:.0f}% of HS jets timed; core #sigma {C.dgaus_core(dt)[0]:.1f} ps, "
+    leg.AddEntry(h, f"#DeltaR < {dr:.1f}: {100 * ntm / nhs:.0f}% of HS jets timed; core #sigma {C.peaktail_core(dt)[0]:.1f} ps, "
                  f"{100 * np.mean(np.abs(dt) > 60):.1f}% beyond 60 ps", "f" if i == 0 else "l")
 leg.Draw()
 ROOT.ATLASLabel(0.17, 0.88, "")
@@ -56,6 +56,6 @@ tx.DrawLatex(0.31, 0.88, "Simulation Internal")
 t2 = ROOT.TLatex(); t2.SetNDC(); t2.SetTextFont(42); t2.SetTextSize(0.028); t2.SetTextColor(ROOT.kGray + 2); C.KEEP.append(t2)
 t2.DrawLatex(0.17, 0.835, "VBF H#rightarrowinv., truth-matched hard-scatter tagging jets, JVT + fJVT loose")
 t2.DrawLatex(0.17, 0.80, f"jet time from #geq {args.min_trk} timed ghost tracks within #DeltaR of the axis, 2#sigma time clustering")
-t2.DrawLatex(0.17, 0.765, "core #sigma: narrow width of a double-Gaussian fit")
+t2.DrawLatex(0.17, 0.765, "core #sigma: peak width (core + shoulder) of a peak + pileup-tail fit")
 c.Print(args.out + ".pdf"); c.Print(args.out + ".png")
 print("wrote", args.out + ".pdf / .png")

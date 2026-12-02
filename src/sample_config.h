@@ -194,7 +194,7 @@ namespace MyUtl {
       return cfg;
     }
 
-    SampleConfig def{"/Users/mcard/project/ntuple-hgtd/",
+    SampleConfig def{"/Users/worker/project/ntuple-hgtd/",
                      "#sqrt{s} = 14 TeV, HL-LHC, VBF H#rightarrowinv.", "../figs", "", false};
     if (!dirOverride.empty()) def.ntupleDir = dirOverride;
     return def;

@@ -10,8 +10,8 @@ the hard-scatter time -> missed), all selected events. Needs the --pure-times tr
           >= --min-trk tracks (the veto's 'timed')
   middle  assignment purity: of the timed jets, the share whose time cluster is mostly of the
           right origin (HS jets: >= 50% of its pT from the hard scatter; pileup jets: < 50%)
-  bottom  resolution of the HS jets: core sigma (narrow width of a double-Gaussian fit,
-          FIT_DBLGAUS's recipe) of t_jet - t_HS, as used (filled) and with a perfect track
+  bottom  resolution of the HS jets: core sigma (the peak width of FIT_PEAKTAIL,
+          as the main program; a double-Gaussian core before 2026-12-02) of t_jet - t_HS, as used (filled) and with a perfect track
           assignment (open: the pure_hs time, HS tracks only)
 
     PYTHONNOUSERSITE=1 PYTHONPATH=/opt/homebrew/Cellar/root/6.40.04/lib/root \\
@@ -124,14 +124,14 @@ for c, (key, xlab, edges) in enumerate(XV):
         sig = []
         for b in range(len(edges) - 1):
             m = inbin(HS, b) & (HS[ncol] >= args.min_trk)
-            sig.append(C.dgaus_core(HS[tcol][m] - HS["t0"][m])[0] if m.sum() >= 300 else np.nan)
+            sig.append(C.peaktail_core(HS[tcol][m] - HS["t0"][m])[0] if m.sum() >= 300 else np.nan)
         axes[2, c].plot(xc, sig, "o-", color="#2E9E4F", ms=7, lw=1.6, mfc="#2E9E4F" if fill else "white",
                         label=lab if c == 0 else None)
     if ALT:
         H2 = ALT[0]; sig = []
         for b in range(len(edges) - 1):
             m = (H2[key] >= edges[b]) & (H2[key] < edges[b + 1]) & (H2["core_n"] >= args.min_trk)
-            sig.append(C.dgaus_core(H2["core_t"][m] - H2["t0"][m])[0] if m.sum() >= 300 else np.nan)
+            sig.append(C.peaktail_core(H2["core_t"][m] - H2["t0"][m])[0] if m.sum() >= 300 else np.nan)
         axes[2, c].plot(xc, sig, "o--", color="#2E9E4F", ms=5, lw=1.2, alpha=0.8,
                         label=f"as used, jet-time cone $\\Delta R < {ALT[2]:.1f}$" if c == 0 else None)
     axes[2, c].set_xlabel(xlab)
@@ -178,9 +178,9 @@ if ALT:
     ok = (H2["core_n"] >= args.min_trk) & (np.abs(H2["core_t"] - H2["t0"]) < 60)
     m2 = H2["core_n"] >= args.min_trk
     print(f"cone dR < {dr2}: HS timed {100 * frac(H2['w'], m2, inh2)[0]:.1f}%, core fraction {100 * frac(H2['w'], ok, inh2)[0]:.1f}%, "
-          f"core sigma {C.dgaus_core(H2['core_t'][m2] - H2['t0'][m2])[0]:.1f} ps ({100 * np.mean(np.abs(H2['core_t'][m2] - H2['t0'][m2]) > 60):.1f}% beyond 60 ps); "
+          f"core sigma {C.peaktail_core(H2['core_t'][m2] - H2['t0'][m2])[0]:.1f} ps ({100 * np.mean(np.abs(H2['core_t'][m2] - H2['t0'][m2]) > 60):.1f}% beyond 60 ps); "
           f"PU timed {100 * frac(P2['w'], P2['core_n'] >= args.min_trk, P2['hgtd_ntimed'] >= 1)[0]:.1f}%; "
           f"timed HS jets with a mostly-HS cluster {100 * frac(H2['w'], H2['core_hsfrac'] >= 0.5, m2)[0]:.1f}%")
 mt = HS["core_n"] >= args.min_trk; mp = HS["pure_hs_n"] >= args.min_trk
-print(f"HS core sigma: as used {C.dgaus_core(HS['core_t'][mt] - HS['t0'][mt])[0]:.1f} ps ({100 * np.mean(np.abs(HS['core_t'][mt] - HS['t0'][mt]) > 60):.1f}% beyond 60 ps); "
-      f"perfect assignment {C.dgaus_core(HS['pure_hs_t'][mp] - HS['t0'][mp])[0]:.1f} ps ({100 * np.mean(np.abs(HS['pure_hs_t'][mp] - HS['t0'][mp]) > 60):.1f}% beyond 60 ps)")
+print(f"HS core sigma: as used {C.peaktail_core(HS['core_t'][mt] - HS['t0'][mt])[0]:.1f} ps ({100 * np.mean(np.abs(HS['core_t'][mt] - HS['t0'][mt]) > 60):.1f}% beyond 60 ps); "
+      f"perfect assignment {C.peaktail_core(HS['pure_hs_t'][mp] - HS['t0'][mp])[0]:.1f} ps ({100 * np.mean(np.abs(HS['pure_hs_t'][mp] - HS['t0'][mp]) > 60):.1f}% beyond 60 ps)")

@@ -62,12 +62,12 @@ inline std::pair<double,double> fitCoreSigma(TH1D* h, int idx) {
     0.8  * h->GetMaximum(),
     0.01 * h->GetMaximum(),
     26.0,
-    MyUtl::PILEUP_SMEAR);
+    std::sqrt(2.0) * MyUtl::PILEUP_SMEAR);  // a pileup t0 vs t_HS: two independent collisions
   fit->FixParameter(0, 0.0);
   fit->SetParLimits(1, 0, 1e6);
   fit->SetParLimits(2, 0, 1e6);
   fit->SetParLimits(3, 0.1, MyUtl::PILEUP_SMEAR);
-  fit->FixParameter(4, MyUtl::PILEUP_SMEAR);
+  fit->SetParLimits(4, MyUtl::PILEUP_SMEAR, 1e3);  // free: was fixed at one collision's 175 ps
   fit->SetLineColor(kRed);
   fit->SetLineWidth(2);
   fit->SetNpx(1000);

@@ -7,7 +7,7 @@ sigma calibration f(n) is measured on its own signal HS legs.
 Per variant:
   jet times   (truth-matched tagging jets with >= 1 timed track in HGTD, all selected events)
               HS jets timed, pileup jets timed, timed HS jets with a mostly-pileup cluster / > 60 ps,
-              HS core sigma (narrow width of a double-Gaussian fit)
+              HS core sigma (the peak width of FIT_PEAKTAIL)
   the veto    S/sqrt(B) change vs no veto, all events and per case (Forward-Forward / Central-Forward),
               its difference to the reference variant (paired bootstrap: the same events in every
               variant), signal and Z+jets kept
@@ -61,7 +61,7 @@ for spec in args.variants:
     tm = hs["n"] >= args.min_trk
     J = dict(hs_timed=frac(hs["w"], tm, hs["inh"]), pu_timed=frac(pu["w"], pu["n"] >= args.min_trk, pu["inh"]),
              mostly_pu=frac(hs["w"], hs["hsf"] < 0.5, hs["inh"] & tm), tail=frac(hs["w"], np.abs(hs["dt"]) > 60, hs["inh"] & tm),
-             core=C.dgaus_core(hs["dt"][hs["inh"] & tm])[0])
+             core=C.peaktail_core(hs["dt"][hs["inh"] & tm])[0])
     ks, kb = S_all["met_truth"] > 100, B_all["z_pt"] > 100
     S = {k: v[ks] for k, v in S_all.items()}; B = {k: v[kb] for k, v in B_all.items()}
     vs = C.t0_veto(S, cal, "waves", args.min_trk, args.nsigma)[0]
