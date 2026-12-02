@@ -34,8 +34,9 @@ namespace MyUtl {
   //     a) the associated truth particle's production time, if a particle link
   //        exists;
   //     b) the associated truth vertex time, if a vertex link exists;
-  //     c) a random draw from Gaus(truthVtxTime[0], PILEUP_SMEAR) to model
-  //        an unlinked pileup track.
+  //     c) a random draw from Gaus(0, PILEUP_SMEAR) to model an unlinked
+  //        pileup track: its collision's time, spread around the bunch
+  //        crossing independently of the hard scatter's (see PILEUP_SMEAR).
   //   Used when useSmearedTimes == true in makeSimpleClusters.
   // ---------------------------------------------------------------------------
   auto getSmearedTrackTime(
@@ -49,7 +50,7 @@ namespace MyUtl {
       if (truthvtxIdx != -1) { // some valid truth link, smear that vertex time
         tPart = branch->truthVtxTime[truthvtxIdx];
       } else { // some random pileup, assume
-        tPart = gRandom->Gaus(branch->truthVtxTime[0],PILEUP_SMEAR);
+        tPart = gRandom->Gaus(0.0,PILEUP_SMEAR);
       }
     } else {
       tPart = branch->particleT[particleIdx];

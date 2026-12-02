@@ -184,7 +184,13 @@ namespace MyUtl {
   const double MAX_TRACK_PT       = 30.0;  // clustered track_pt < 30.0 GeV
   const double MIN_TRACK_PT_COUNT = 1.0;   // track_pt > 1.0 GeV for histgramming
   const double PASS_SIGMA         = 60.0;  // Pass threshold for efficiency (ps)
-  const double PILEUP_SMEAR       = 175.0; // Pileup track resolution
+  // The spread of a collision's time around the bunch crossing (t = 0), the same
+  // for the hard scatter and every pileup vertex (local VBF truth: t_HS RMS 175.4,
+  // t_PU RMS 175.0, both centred on 0). Collisions are independent, so a pileup
+  // vertex sits sqrt(2) x 175 = 247.5 ps from t_HS (measured 247.6). Idealised
+  // pileup times are therefore drawn as Gaus(0, PILEUP_SMEAR), not around t_HS,
+  // which put ~40% too much pileup within 60 ps of the hard scatter (vt-asv).
+  const double PILEUP_SMEAR       = 175.0; // ps, collision-time spread about t = 0
 
   const double MAX_TRK_VTX_SIG    = 3.0;   // Pileup removal sigma
   const double MAX_NSIGMA         = 3.0;   // how close a track can be to PV

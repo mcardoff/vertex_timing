@@ -21,7 +21,7 @@
 //   have, which rpt_v5's central baseline catches immediately.
 //
 //   Mirrors getSmearedTrackTime's priority (particle production time, then
-//   truth vertex time, then a pileup draw) but draws from the caller's RNG:
+//   truth vertex time, then a pileup draw around the bunch crossing) but draws from the caller's RNG:
 //   that helper uses the GLOBAL gRandom, which is a data race under
 //   TTreeProcessorMT -- the same class of bug as the TColor race.
 // ---------------------------------------------------------------------------
@@ -70,7 +70,9 @@ namespace MyUtl {
       double tPart;
       if (pi != -1)      tPart = b->particleT[pi];
       else if (vi != -1) tPart = b->truthVtxTime[vi];
-      else               tPart = rng.Gaus(b->truthVtxTime[0], PILEUP_SMEAR);
+      // unlinked = pileup: its collision's time, drawn around the bunch crossing
+      // (t = 0), NOT around t_HS -- collisions are independent (see PILEUP_SMEAR)
+      else               tPart = rng.Gaus(0.0, PILEUP_SMEAR);
       out.times.emplace((int)i, rng.Gaus(tPart, TRUTH_TRK_SMEAR));
       out.res.emplace((int)i, TRUTH_TRK_SMEAR);
     }

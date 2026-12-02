@@ -47,6 +47,7 @@ repo beats both. New findings follow the `project-notes` skill; todos go in bead
 | `notes/jvt_variants.md` | JVT variants and timing in the pileup-jet tagger |
 | `notes/repo.md` | repository state: the 2026-11-17 cleanup, the public code-only line, archive tags, the 2026-12-02 account move |
 | `notes/external_crosscheck.md` | an outside cross-check of the Athena t0 and the Z+jets event selection |
+| `notes/methods.md` | shared timing methods: the idealised worlds' pileup draw, the Python FIT_PEAKTAIL port for the decks |
 
 ## Main Executables
 
@@ -111,7 +112,10 @@ primary workflow.
   | 6 | `tzp`         | TZP-selected cluster + guarded in-jet time (appended last so 0–5 stay stable) |
 
   "Own truth time" is the truth PARTICLE's production time where the track has
-  one, else its truth vertex time, else a Gaus(t_HS, 175 ps) pileup draw.
+  one, else its truth vertex time, else a Gaus(0, 175 ps) pileup draw: a collision's
+  time about the bunch crossing, independent of t_HS (before 2026-12-02 it was drawn
+  around t_HS, putting ~40% too much pileup within 60 ps of it; grid rows made before then
+  carry that, see todo vt-vex).
   `waves_ideal` never uses the WAVeS score: it picks the smeared-world cluster
   closest to truth, and its t0 is that cluster's plain mean (no in-jet
   refinement). Both idealised worlds are generated in `src/idealised_timing.h`
