@@ -10,7 +10,7 @@ TDR time cleaning (hit in the last layer; not 3.5 < |eta| < 3.9 with < 2 hits), 
 fraction with |t_trk - t_ref| < 60 ps per |eta| and per pT bin, for both references. Printed: the same overall, raw and
 cleaned, and how the >= 3 sigma "misassigned" classification changes between the references.
 
-  cd python && PYTHONNOUSERSITE=1 ~/.venv-hgtd/bin/python gp_hs_track_time_eff.py "/Users/mcard/project/ntuple-hgtd/*.root" \\
+  cd python && PYTHONNOUSERSITE=1 ~/.venv-hgtd/bin/python gp_hs_track_time_eff.py "/Users/worker/project/ntuple-hgtd/*.root" \\
       --out ../figs/tdr/gp/gp_hs_track_time_eff
 """
 import argparse

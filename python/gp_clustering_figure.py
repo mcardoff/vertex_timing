@@ -20,7 +20,7 @@ import numpy as np
 import tdr_root_style as S
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--file", default="/Users/mcard/project/ntuple-hgtd/user.mcardiff.45809429.Output._000001.SuperNtuple.root")
+ap.add_argument("--file", default="/Users/worker/project/ntuple-hgtd/user.mcardiff.45809429.Output._000001.SuperNtuple.root")
 ap.add_argument("--entry", type=int, required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--label", default="VBF H#rightarrowinv.")

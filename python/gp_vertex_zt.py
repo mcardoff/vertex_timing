@@ -23,7 +23,7 @@ import uproot
 import tdr_root_style as S
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--ntuples", default="/Users/mcard/project/ntuple-hgtd/")
+ap.add_argument("--ntuples", default="/Users/worker/project/ntuple-hgtd/")
 ap.add_argument("--scan", type=int, default=400, help="events scanned for the most crowded hard scatter")
 ap.add_argument("--sigz", type=float, default=1.0, help="ellipse half-width in z [mm]")
 ap.add_argument("--sigt", type=float, default=30.0, help="ellipse half-height in t [ps]")

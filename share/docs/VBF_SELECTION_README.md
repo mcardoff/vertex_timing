@@ -161,7 +161,7 @@ while (reader.Next()) {
 A dedicated test executable is provided:
 
 ```bash
-cd /Users/mcard/project/vertex_timing
+cd /Users/worker/project/vertex_timing
 
 # Build
 cd build

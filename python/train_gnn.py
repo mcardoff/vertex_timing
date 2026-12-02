@@ -76,7 +76,7 @@ Examples
 --------
   # local VBF draft run
   PYTHONNOUSERSITE=1 ~/.venv-hgtd/bin/python python/train_gnn.py \
-      --input-dir /Users/mcard/vertex_timing_backup_20260828/exports \
+      --input-dir /Users/worker/vertex_timing_backup_20260828/exports \
       --samples vbf --train-events 12000 --test-events 6000 --epochs 8 \
       --out runs/gnn_vbf
 
