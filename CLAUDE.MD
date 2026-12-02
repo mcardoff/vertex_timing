@@ -111,8 +111,11 @@ primary workflow.
   | 5 | `truth`       | vertex = Gaus(truth HS vtx, 10 ps), tracks = Gaus(own truth time, 30 ps) |
   | 6 | `tzp`         | TZP-selected cluster + guarded in-jet time (appended last so 0–5 stay stable) |
 
-  "Own truth time" is the truth PARTICLE's production time where the track has
-  one, else its truth vertex time, else a Gaus(0, 175 ps) pileup draw: a collision's
+  "Own truth time" is the track's truth VERTEX (collision) time where it has one, else
+  its particle's production time, else a Gaus(0, 175 ps) pileup draw. The vertex comes
+  first because that is what HGTD measures: a secondary's reconstructed time sits at
+  its collision's time, not at its later production time (before 2026-12-02 the
+  production time came first; notes/methods.md). The pileup draw is a collision's
   time about the bunch crossing, independent of t_HS (before 2026-12-02 it was drawn
   around t_HS, putting ~40% too much pileup within 60 ps of it; grid rows made before then
   carry that, see todo vt-vex).
